@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM ringPsi kernel exact frontier: kernel size 2^d with d at most top index, sharp to 128",
+  "claim": "For the pinned leanVM ring-switch inner stage ringPsi (LeanVM@b813e679, Statement.Verifier.RingSwitch), Psi(v)=sum_b g_b v^(2^b) over E=GF(2^128), one theorem proves the exact kernel frontier: (1) Psi is additive for every coefficient list g; (2) two inputs collide under Psi iff their sum lies in the kernel, so every fiber is a kernel coset; (3) if g has length B+1 with nonzero top coefficient g_B, the kernel has exactly 2^d elements for some d<=B, and kernel size 1 holds iff Psi is injective; (4) sharpness: for every B<=128 some coefficient list of length B+1 with top coefficient 1 attains kernel size exactly 2^B, including B=128 where Psi vanishes on all of E despite the nonzero top coefficient. Zero hypotheses beyond the stated length/top-coefficient conditions.",
+  "novelty": "Credited and open ring-switch work states the ringPsi closed form and fold laws, the Phi degeneracy dichotomy (identically zero iff an f or g row is zero, with its gauge fiber), and the classification of additive maps on E as unique Frobenius sums. None states the kernel cardinality frontier of the inner stage Psi itself: that a nonzero top coefficient at index B caps the kernel at 2^B with size a power of two, that injectivity is exactly the size-1 case, or that every bound 2^B for B<=128 is attained. This isolates exactly how much the inner stage can collapse distinct inputs before the outer Frobenius stage, which bounds the collision surface ring switching inherits from its challenge row g.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum open PR #2160: ring-switch inner stage exact (ringPsi empty/cons/singleton, append at squared power, challenge scaling)",
+      "relationship": "Fold/append/scaling laws for ringPsi; does not state additivity fibers, kernel size, the 2^B cap, injectivity criterion, or sharpness."
+    },
+    {
+      "reference": "verified-ethereum open PR #1499: ringPsi closed form sum g_b v^(2^b), cons and append split",
+      "relationship": "Closed form of ringPsi; does not characterize its kernel, collision fibers, or attainability of kernel sizes."
+    },
+    {
+      "reference": "verified-ethereum open PR #2187: ring-switch Phi degeneracy dichotomy (identically zero iff f or g row zero, exact gauge fiber)",
+      "relationship": "Degeneracy of the composed map Phi over both challenge rows; does not bound or classify the inner-stage Psi kernel by top index."
+    },
+    {
+      "reference": "verified-ethereum open PR #2119: MULFIELD linearized classification (every additive map on GF(2^128) is a unique Frobenius-sum polynomial)",
+      "relationship": "Classification of additive maps by length-128 coefficient vectors; does not state the kernel-size frontier for a coefficient list of length B+1 or its sharpness."
+    }
+  ],
+  "research_direction": "Exact kernel and collision frontiers of the WHIR ring-switch inner stage over GF(2^128).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/RingSwitch.lean",
+        "title": "leanVM ring switching: ringPsi definition",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Pinned Policy v7 definition of ringPsi and the field E that the theorem characterizes.",
+        "priority_evidence": "LeanVM@b813e679 pinned in verified-ethereum Policy v7 libraries."
+      }
+    ],
+    "discovery_basis": "Swept 1219 open and 648 merged verified-ethereum PR titles, 588 research submission slugs, and 541 verified-ethereum bricks on 2026-12-14 for ringPsi, kernel, linearized and Frobenius-sum overlap; nearest items are open PRs #2160, #1499, #2187 and #2119, none stating the kernel cardinality frontier or its sharpness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-ringpsi-kernel-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-ringpsi-kernel-frontier.json --lean; locally the source compiles against LeanVM@b813e679 Statement.Verifier.RingSwitch with Lean 4.36.0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the kernel frontier statement for ringPsi, swept open and merged PR titles, research slugs and bricks for collisions, and wrote the Lean proof (additivity, polynomial root bound, subgroup cardinality, inductive sharpness construction) from the pinned definition."
+  },
+  "limitations": "Kernel frontier for the inner stage Psi only: does not characterize which d<=B occurs for a given g (that depends on the coefficient values), does not classify the composed Phi kernel beyond the disclosed degeneracy dichotomy, and does not bound ring-switch soundness. Sharpness lists are existential, built inductively, not closed-form subspace polynomials."
+}
