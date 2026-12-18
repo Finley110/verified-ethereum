@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM DaDigestHeld exact dichotomy: matrix precedence, zero/child fallback, fiber",
+  "claim": "For the pinned LeanVM DaDigestHeld (LeanVM@b813e679, Statement.LeanVmGuest), one theorem proves the exact dichotomy aggregation planners need: (1) when the witness carries a DA matrix, DaDigestHeld holds iff the statement DA digest equals that claim's daClaimDigest and the matrix opens the claim, with no zero-digest or child-carried fallback; (2) when no matrix is present, it holds iff the digest is zeroDigest or some child statement carries the same digest; (3) the exact fiber: DaDigestHeld reads only the statement DA digest, the witness DA matrix, and the children's DA digests, so changing signature claims, the deferred claim, raw signatures, or batching hints never changes it. Zero hypotheses.",
+  "novelty": "Credited NodeRelation work proves soundness consequences and the structural calculus of the full relation; open PRs cover the guest prover DA digest pick. None states the exact DaDigestHeld dichotomy with matrix precedence over the zero/child fallback and its exact read fiber. This isolates the DA component's acceptance boundary, which decides when a node must open a matrix itself versus inherit a child's digest.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum noderelation-structural-calculus (credited): NodeRelation fibers, padding boundary, weakening, child order",
+      "relationship": "Characterizes perturbations of the full NodeRelation; does not state the DaDigestHeld component dichotomy, matrix precedence, or its read fiber. Cited, not depended on."
+    },
+    {
+      "reference": "verified-ethereum open PR #1872: guest prover DA digest pick exactness",
+      "relationship": "About the prover-side da_pick slot selection, not the statement-level DaDigestHeld predicate or its fallback boundary."
+    }
+  ],
+  "research_direction": "Exact component boundaries of recursive NodeRelation aggregation: DA digest acceptance dichotomy and fibers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanVmGuest.lean",
+        "title": "leanVM guest statement: DaDigestHeld definition",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Pinned Policy v7 definition of DaDigestHeld, DaClaim, daClaimDigest and zeroDigest that the theorem characterizes.",
+        "priority_evidence": "LeanVM@b813e679 pinned in verified-ethereum Policy v7 libraries."
+      }
+    ],
+    "discovery_basis": "Swept all 932 open verified-ethereum PR titles and the credited research/submissions index for DaDigestHeld, DA digest and NodeRelation overlap on 2026-12-14; nearest items are the credited structural calculus and the prover da_pick PR, neither stating this dichotomy or fiber."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-da-digest-held-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-da-digest-held-exact.json --lean; locally the source compiles against LeanVM@b813e679 Statement.LeanVmGuest with Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the exact dichotomy and fiber statement for DaDigestHeld, swept open PR titles and credited submissions for collisions, and wrote the Lean proof from the pinned definitions."
+  },
+  "limitations": "Component-level exact laws for DaDigestHeld only: it does not prove DA soundness or completeness, does not decide when daClaimDigest collides with zeroDigest or a child digest under Keccak, and does not characterize MatrixWitness.Opens itself."
+}
