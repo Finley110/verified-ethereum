@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 signed div8 bias-asr exact frontier: sign-mask bias sequence equals truncating division by 8, floor iff nonnegative or divisible (formal)",
+  "claim": "Over pinned Kraken@6930e39c Kraken.AArch64.Semantics, Contribution.result proves the exact frontier of the compiler's signed-division-by-8 bias sequence asr/and/add/asr, expressed through the pinned evalSBFM: for every a : RegWidth.W64.type, evalSBFM (a + (evalSBFM a 63 63 &&& 7)) 3 63 equals BitVec.ofInt RegWidth.W64.bits (Int.tdiv a.toInt 8); the bias evalSBFM a 63 63 &&& 7 is 7 iff a.msb and 0 otherwise; the truncating quotient equals the floor quotient a.toInt / 8 iff 0 <= a.toInt or 8 divides a.toInt; it is 0 iff -7 <= a.toInt <= 7; and the remainder a.toInt - 8 * tdiv is in [0,8) or (-8,0], i.e. it has the dividend's sign or is zero. No hypotheses.",
+  "novelty": "Checked 2026-12-23, rechecked live 2026-12-24 three ways: local novelty index (signed+div8+bias+asr on verified-ethereum: no same-topic hit, only unrelated bias/division slugs), credited ledger (no div8/bias-asr entry), and live GitHub search of MuncleUscles/verified-ethereum (division by eight: 0; asr bias: 0; rounding toward zero: 0; slug: 0; evalSBFM: 4 closed SBFM-dichotomy entries, distinguished in prior_art). Pin da044c0f / Kraken@6930e39c read live from config-verified-ethereum-fresh.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum merged PR #3827: Kraken AArch64 SDIV/UDIV exact frontier",
+      "relationship": "Single SDIV/UDIV instruction semantics; this result uses no SDIV and certifies the four-step sign-mask bias sequence (two evalSBFM applications with and/add between) that replaces SDIV by 8, with the floor-vs-trunc dichotomy."
+    },
+    {
+      "reference": "verified-ethereum open PR #4859: Kraken AArch64 branchless abs exact frontier",
+      "relationship": "Same sign-mask first step (asr 63) but eor/sub computing absolute value; here the mask is ANDed with 7 as a bias, added, and arithmetic-shifted by 3, a different operation and conclusion."
+    },
+    {
+      "reference": "verified-ethereum closed PR #4078: Kraken AArch64 evalSBFM exact frontier",
+      "relationship": "Characterizes evalSBFM alone (modulus aliasing, sign broadcast, sign-extension aliases); this is a composition of two evalSBFM instances at (63,63) and (3,63) with bias arithmetic, whose statement is about truncating division, not SBFM itself."
+    },
+    {
+      "reference": "verified-ethereum closed PR #4459: Kraken AArch64 divmod exact frontier",
+      "relationship": "UDIV/SDIV followed by MSUB remainder recovery; no division instruction or MSUB here, and the remainder sign frontier is for the bias sequence."
+    },
+    {
+      "reference": "verified-ethereum open PR #4995: Kraken x64 signed division by powers of two with truncation toward zero",
+      "relationship": "x64 SAR/SHR/ADD/SAR sequence over the x64 register/continuation semantics for general 2^k; this result is AArch64, stated over the pinned evalSBFM (asr63/and7/add/asr3 for divisor 8) with the floor-vs-trunc iff, zero fiber and remainder sign bounds. Different architecture, pinned entry point and statement."
+    }
+  ],
+  "research_direction": "Kraken AArch64 semantics soundness: compiler idiom certificates over pinned evalSBFM (kevaundray/kraken@6930e39c).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+        "title": "Kraken AArch64 Semantics: evalSBFM, BitVec.take",
+        "authors": [
+          "kevaundray/kraken"
+        ],
+        "relationship": "pinned upstream declarations the statement anchors to",
+        "priority_evidence": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab pinned in verified-ethereum policy libraries (Kraken prefix); evalSBFM is the pinned AArch64 SBFM semantics used by the asr idiom."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-23: local novelty_index.py query signed div8 bias asr (no same-topic hit); ledger.md grep div8/bias-asr (0); live GitHub search/issues in MuncleUscles/verified-ethereum for division by eight (0), asr bias (0), rounding toward zero (0), slug (0), evalSBFM (4 closed SBFM-dichotomy entries). Nearest neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-signed-div8-bias-asr-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission record with --lean under the pinned verifier (imports Kraken.AArch64.Semantics). Locally the assembled source compiles with Lean 4.36.0 --trust=0 against a verbatim stub of the pinned RegWidth/BitVec.take/evalSBFM definitions; axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the unoccupied bias-asr division idiom over pinned evalSBFM, stated its exact floor-vs-trunc frontier, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "The theorem is stated at the evalSBFM/BitVec level, not as an Operation.interp execution of the four instructions, so register/flags/memory framing of the sequence is not formalized; the AND/ADD steps appear as BitVec &&& and + between the two pinned evalSBFM applications. The idiom is a standard compiler pattern; significance may cap at 1."
+}
