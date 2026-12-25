@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 low-byte broadcast exact frontier: uxtb then orr lsl 8/16/32 splats the low byte into all eight bytes, zero/all-ones iff, unique (formal)",
+  "claim": "Over pinned Kraken@6930e39c Kraken.AArch64.Semantics, Contribution.result proves the exact frontier of the AArch64 low-byte broadcast (splat) sequence uxtb/orr-lsl8/orr-lsl16/orr-lsl32, expressed through the pinned evalUBFM: for every x : RegWidth.W64.type, with b = evalUBFM x 0 7 and r the ORR-shift cascade value, every byte of r equals the low byte of x (r.extractLsb' (8*i) 8 = x.extractLsb' 0 8 for i < 8); evalUBFM r 0 7 recovers b exactly; r = 0 iff the low byte of x is 0; r = allOnes 64 iff the low byte of x is allOnes 8; and r is the unique 64-bit word whose eight bytes all equal the low byte of x. No hypotheses.",
+  "novelty": "Checked 2026-12-24 three ways: local novelty index (broadcast byte splat replicate on verified-ethereum: no same-topic hit; evalUBFM: 0 hits), credited ledger (no broadcast/splat entry), and live GitHub search of MuncleUscles/verified-ethereum (broadcast byte kraken aarch64: 0; splat kraken: 0; byte replication aarch64: 0; uxtb orr lsl kraken: 0; 0101010101010101 kraken: 0; duplicate low byte aarch64: only unrelated REV/fakeLayout/load-extension entries, distinguished in prior_art). Pin da044c0f / Kraken@6930e39c read from config-verified-ethereum-fresh.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #5049: Kraken AArch64 UBFM support and sharpness frontier",
+      "relationship": "Characterizes a single evalUBFM (bit equation, support iff, distribution); here evalUBFM is only the uxtb first step and the conclusion is about the four-step broadcast cascade value: all eight bytes, recovery, zero/all-ones iff and uniqueness of the splat word."
+    },
+    {
+      "reference": "verified-ethereum PR #5070: Kraken AArch64 SWAR haszero exact frontier",
+      "relationship": "SWAR zero-byte detection mask via sub/bic/and; this is byte replication via orr-shift cascade, a different operation and conclusion (no subtraction, no borrow mask)."
+    },
+    {
+      "reference": "verified-ethereum PR #4969: Kraken AArch64 Morton spread exact frontier",
+      "relationship": "Bit interleaving of the low 32 bits via AND/ORR mask cascade; here whole bytes are replicated by ORR shifts of 8/16/32 with no masks, and the frontier is byte equality plus uniqueness, not bit positions."
+    },
+    {
+      "reference": "verified-ethereum PR #4048: Kraken AArch64 REV/REV16/REV32 byte-reversal exact frontier",
+      "relationship": "Byte order reversal within 16/32/64-bit lanes; broadcast makes all bytes equal to the low byte, the opposite extreme, with zero/all-ones iff characterizations REV does not state."
+    },
+    {
+      "reference": "verified-ethereum PR #3452: Kraken lane/ofLanes exact frontier",
+      "relationship": "x64 lane readback and shuffle/blend mask reconstruction over BitVec.lane/ofLanes; this is AArch64, anchored to pinned evalUBFM, and characterizes the splat cascade value directly."
+    }
+  ],
+  "research_direction": "Kraken AArch64 semantics soundness: compiler/SWAR idiom certificates over pinned evalUBFM (kevaundray/kraken@6930e39c).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+        "title": "Kraken AArch64 Semantics: evalUBFM, BitVec.take",
+        "authors": [
+          "kevaundray/kraken"
+        ],
+        "relationship": "pinned upstream declarations the statement anchors to",
+        "priority_evidence": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab pinned in verified-ethereum policy libraries (Kraken prefix); evalUBFM x 0 7 is the pinned UBFM semantics of uxtb, the first step of the broadcast sequence."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-24: local novelty_index.py query broadcast/splat/evalUBFM (no same-topic hit); ledger.md grep broadcast/splat (no entry); live GitHub search/issues in MuncleUscles/verified-ethereum for broadcast byte/splat/byte replication/uxtb orr lsl/0101010101010101 (all 0), duplicate low byte (unrelated only). Nearest neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-low-byte-broadcast-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission record with --lean under the pinned verifier (imports Kraken.AArch64.Semantics). Locally the assembled source compiles with Lean 4.36.0 --trust=0 against a verbatim stub of the pinned RegWidth/BitVec.take/evalUBFM definitions; axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the unoccupied low-byte broadcast idiom over pinned evalUBFM, stated its exact byte/uniqueness frontier, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "The theorem is stated at the evalUBFM/BitVec level, not as an Operation.interp execution of the four instructions, so register/flags/memory framing of the sequence is not formalized; the ORR steps appear as BitVec ||| and <<< after the pinned evalUBFM uxtb step. The idiom is a standard SWAR pattern; significance may cap at 1."
+}
