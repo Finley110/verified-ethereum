@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 CORDIC rotation-mode step exact frontier: sign-chosen direction, norm gain two and residual contraction (formal)",
+  "claim": "Exact first CORDIC rotation-mode iteration frontier at Kraken@6930e39c710a through Operation.interp. For every Labels instance, program range p, MachineData s and continuations next/jmp, with vector (x,y)=(X0,X1), angle residual z=X2 and elementary angle a=X6 at W32, natAbs x and natAbs y below 2^30, 0<a<2^30 and |z|<=a, the seven-operation sequence SUBS X5,X2,XZR; CSNEG X3,X1,X1,MI; CSNEG X4,X0,X0,PL; CSNEG X5,X6,X6,MI; ADD X0,X0,X3; ADD X1,X1,X4; ADD X2,X2,X5 calls next exactly once on the state whose X0=x-y, X1=y+x, X2=z-a when z>=0 and X0=x+y, X1=y-x, X2=z+a when z<0 (the shift-0 CORDIC step with direction d=sign(z)), status is the SUBS flags of the sign test, and data memory and every other register are unchanged. The same theorem gives the exact integer norm scaling x'^2+y'^2=2*(x^2+y^2) (this iteration's CORDIC gain, no overflow in range), the residual contraction natAbs z' + natAbs z = a, and z'=0 iff natAbs z = a.",
+  "novelty": "Checked 2026-12-26 three ways: local novelty index (cordic/atan2/angle residual: 0 hits), credited ledger (no CORDIC entry), and live GitHub search of MuncleUscles/verified-ethereum (cordic / atan2 / angle residual in titles: 0 PRs, open, merged or closed). Nearest prior cards are different structures: closed sign-decomposition #4748 (SUBS/CSNEG/CSEL GE split of one value, no rotation step, norm gain or residual contraction), closed compare-select #4687 and binary-GCD Stein step #5387 (generic CSNEG flag plumbing / GCD invariant, no CORDIC iteration). None states a CORDIC rotation step, its exact norm scaling or its residual contraction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Operation.interp SUBS_s/CSNEG/ADD_s arms, CondCode.interp and register get/set definitions used unchanged through the import."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Syntax.lean",
+      "relationship": "Operation constructors SUBS_s/CSNEG/ADD_s and RegOrZr registers used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4748",
+      "relationship": "Closed sign-decomposition frontier (SUBS XZR then CSNEG/CSEL GE split). Different structure: decomposes one value by sign, no rotation step, norm gain or angle residual."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4687",
+      "relationship": "Closed compare-select frontier (SUBS flags feed CSEL/CSINC/CSINV/CSNEG). Generic flag plumbing, not a CORDIC iteration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5387",
+      "relationship": "Closed binary GCD Stein step (SUBS/CSNEG/UBFM/CSEL). Different invariant (gcd preservation), no norm scaling or residual contraction."
+    }
+  ],
+  "research_direction": "Exact Kraken AArch64 first CORDIC rotation step: sign-chosen direction, norm gain two, residual contraction",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+        "title": "Kraken AArch64 semantics, pinned",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Operation.interp SUBS_s/CSNEG/ADD_s arms and StatusFlags.subs sign definition the sequence is proved against, read at the pinned commit.",
+        "priority_evidence": "Pinned commit 6930e39c710a predates this submission; read on 2026-12-26."
+      }
+    ],
+    "discovery_basis": "Read Kraken AArch64 Operation.interp and CondCode.interp: SUBS against XZR puts the sign of z in the N flag, so CSNEG on MI/PL materialises the signed terms -d*y, d*x and -d*a with d=sign(z), and three ADDs complete the shift-0 CORDIC rotation step. Under natAbs x,y<2^30, 0<a<2^30, |z|<=a there is no wraparound, giving exact norm scaling by two, residual contraction natAbs z'+natAbs z=a and z'=0 iff natAbs z=a. Dedup checked 2026-12-26 (see novelty)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-cordic-step-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/kraken-aarch64-cordic-step-exact-frontier.json --lean with the track-pinned tools (Policy v7). Selected theorem KrakenAarch64CordicStep.result. Locally the assembled source (import Kraken.AArch64.Semantics + artifact source) compiles against oleans built from the pinned Kraken@6930e39c sources with Lean 4.36.0 --trust=0, exit 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "contributions": "Chose the target, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder. The Operation.interp definition is upstream's.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "One shift-0 (45-degree) CORDIC rotation-mode iteration at W32 with x,y,z,a supplied in registers and |z|<=a: it does not prove later shifted iterations, convergence of the full CORDIC pipeline, gain compensation, or any atan2/sine-cosine implementation beyond the stated step, norm scaling and residual contraction. Neighbouring cards cover generic conditional-select semantics (#4687), sign decomposition (#4748) and binary GCD (#5387); this record is the CORDIC step itself."
+}
