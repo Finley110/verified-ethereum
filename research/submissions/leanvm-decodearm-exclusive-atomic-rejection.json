@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM DecodeArm rejects every AArch64 exclusive/ordered and LSE atomic encoding: LDXR/STXR/LDAR/STLR/CAS and LDADD/SWP classes error at every pc (formal)",
+  "claim": "DecodeArm soundness boundary at leanVM@ce9d18fe2679: the AArch64 decoder behind the linked-ELF verification path for the leanSPHINCS/leanXMSS verifiers (matchArmProgram) rejects the whole scalar exclusive/ordered and LSE atomic encoding space, which Kraken's AArch64 syntax cannot express. For every pc and every word in the load/store exclusive and ordered class (bits [29:25]=4, bits [28:25]=4, bit 26=0, bits [29:27]=1; the bits [29:24]=001000 encodings of LDXR/STXR/LDAXR/STLXR, pairs, LDAR/STLR and LSE CAS/CASP, with bit 24 unconstrained) decodeArmWord returns an error: it enters the load/store class but neither the pair arm nor the single-register arm. For every pc and every word in the LSE atomic read-modify-write class (bits [29:25]=28, bits [28:25]=12, bit 26=0, bits [29:27]=7, bits [25:24]=0, bit 21=1, bits [11:10]=0; the bits [29:24]=111000 encodings of LDADD/LDCLR/LDEOR/LDSET/LDSMAX/LDSMIN/LDUMAX/LDUMIN/SWP in all acquire/release and byte/halfword/word/doubleword variants) decodeArmWord also returns an error: bit 21 routes it past the unscaled/indexed forms and bits [11:10]=0 is not the register-offset form. All size, ordering, operation and register fields are universally quantified. Concrete witnesses, rejected at every pc: LDXR x1,[x2] 0xC85F7C41, LDAXR x1,[x2] 0xC85FFC41, STLR x1,[x2] 0xC89FFC41, LDAR x1,[x2] 0xC8DFFC41, CAS x0,x1,[x2] 0xC8A07C41, LDADD x0,x1,[x2] 0xF8200041, LDADDA x0,x1,[x2] 0xF8A00041 and SWP x0,x1,[x2] 0xF8208041. So no exclusive, ordered or atomic instruction can be certified as part of a proved scalar program through this decoder today.",
+  "novelty": "Checked 2026-12-27 three ways: local novelty index (ldxr/stxr/exclusive/decodearm and ldadd/cas/atomic/aarch64: no DecodeArm atomic entry), credited ledger (no exclusive/atomic entry), and live GitHub search of MuncleUscles/verified-ethereum (DecodeArm exclusive LDXR, DecodeArm atomic CAS LDADD, AArch64 load acquire store release decode, STXR LDAXR: 0 PRs each). Nearest prior cards are different encoding classes: merged #5467 rejects the non-scalar classes (FP/SIMD/SVE/reserved and V=1 loads/stores), open #5642 the exception/system class, merged #3663 sign-extending loads and #3723 widening/high multiplies inside the scalar data-processing classes, and #3909 the LDNP/STNP pair mode. None states the scalar exclusive/ordered class (bits [29:24]=001000) or the LSE atomic read-modify-write class (bits [29:24]=111000, bit 21=1, bits [11:10]=00), and the two classes fail at different decoder arms: the first enters neither pair nor single-register load/store, the second enters single-register but is neither unscaled/indexed nor register-offset.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/Binary/DecodeArm.lean",
+      "relationship": "decodeArmWord, bits and bit used unchanged through the import; the load/store arm structure is what the proof unfolds."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Syntax.lean",
+      "relationship": "Kraken Operation has no exclusive, ordered or atomic constructor, so these encodings have no proved-program counterpart to match."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5467",
+      "relationship": "Merged non-scalar rejection (FP/SIMD/SVE/reserved, V=1 load/store). Different classes: op0 x111/000x/001x and the V bit, not the scalar exclusive/atomic space."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5642",
+      "relationship": "Open exception/system rejection (SVC/BRK/HLT, MSR/MRS/SYS, barriers). Different class: branch/system space, not load/store exclusive or LSE atomic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3663",
+      "relationship": "Merged sign-extending-load rejection inside the single-register arm (opc=10/11). Different arm and fields; the atomic class never reaches an opc match."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3909",
+      "relationship": "LDNP/STNP pair mode 00 rejection. Different arm: load/store pair mode field, not the exclusive or LSE atomic classes."
+    }
+  ],
+  "research_direction": "DecodeArm boundary: exact rejection of AArch64 exclusive/ordered and LSE atomic scalar classes",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/Binary/DecodeArm.lean",
+        "title": "DecodeArm, pinned leanVM",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "decodeArmWord and its bits/bit field extractors are the definitions the theorem is about.",
+        "priority_evidence": "Pinned commit ce9d18fe2679 predates this submission; read on 2026-12-27."
+      }
+    ],
+    "discovery_basis": "Read decodeArmWord's load/store arm at the pin: the exclusive/ordered class (bits [29:24]=001000) satisfies neither the pair test bits [29:25]=10100 nor the single-register test bits [29:27]=111, and the LSE atomic class (bits [29:24]=111000, bit 21=1, bits [11:10]=00) enters the single-register arm but matches neither the unscaled/indexed branch (bit 21=0) nor the register-offset branch (bits [11:10]=10), so both fall through to the unsupported-load/store error. Witness encodings cross-checked against clang's AArch64 assembler (armv8.1-a+lse)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-decodearm-exclusive-atomic-rejection.json",
+    "reproduce": "pnp check research/submissions/leanvm-decodearm-exclusive-atomic-rejection.json --lean with the track's pinned verifier; locally the assembled source (import Bridge.Elf.Binary.DecodeArm plus source in a wrapper namespace) compiles with Lean 4.36.0 --trust=0 against oleans built from the pinned Elf64/DecodeArm sources and Kraken@6930e39c Syntax, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "contributions": "Chose the target, wrote and compiled the Lean proof and this record. Work done by an AI coding agent.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Rejection only: no claim about which side should change, and no claim that the deployed leanSPHINCS/leanXMSS verifiers contain atomic instructions (they do not); the result is the exact certification boundary for scalar programs that would. The exclusive-class hypotheses leave bit 24 unconstrained, so they also cover the 001001 sibling space. Encoding-class identification (bits [29:24]=001000 exclusive/ordered/CAS, bits [29:24]=111000 with bit 21=1 and bits [11:10]=00 LSE atomic read-modify-write) is the Arm A64 encoding map; the theorem itself is stated and proved purely in terms of the decoder's field tests."
+}
